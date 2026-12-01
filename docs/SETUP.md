@@ -2,9 +2,9 @@
 
 ## Prerequisites
 - Git
-- Python 3.11+ for the bootstrap CLI
+- Python 3.12+ and uv (the bootstrap CLI itself uses only the standard library)
+- Node.js 22+ and npm
 - Docker Desktop / Docker Engine with Compose v2
-- Node.js LTS for Playwright Test and selected JS profiles
 - VS Code or Google Antigravity
 - GitHub repository with Actions enabled
 
@@ -13,8 +13,25 @@
 2. Set `forge.config.json` to the desired profile.
 3. Run `python scripts/forge.py validate`.
 4. Scaffold into a new output directory.
-5. Review generated files before copying/committing.
-6. Configure environment secrets in your local secret manager and GitHub Environments.
+5. For Django/FastAPI profiles, run `cd generated/backend && uv lock && uv sync`.
+6. For frontend profiles, run `cd generated/frontend && npm install` to create `package-lock.json`.
+7. Review generated files before copying/committing.
+8. Configure environment secrets in your local secret manager and GitHub Environments.
+
+## uv workflow (Python profiles)
+Run commands from the generated `backend/` directory:
+
+```bash
+uv lock
+uv sync
+uv add <runtime-package>
+uv add --dev <development-package>
+uv run python manage.py migrate
+uv run pytest
+uv sync --frozen
+```
+
+Commit both `pyproject.toml` and `uv.lock`. Use `uv sync --frozen` in CI and Docker after the lockfile has been created. Do not manually edit a generated lockfile or introduce pip requirements files for the default Django profile.
 
 ## VS Code
 Open the repository folder. Install recommended extensions from `.vscode/extensions.json`. Use Terminal → Run Task for available tasks. `AGENTS.md` is the canonical instruction file; Copilot-specific instructions are in `.github/copilot-instructions.md`.
@@ -27,18 +44,19 @@ Install/configure the official Playwright MCP server in the agent environment. P
 
 ## Playwright Test
 ```bash
+cd generated/frontend
 npm install
 npx playwright install --with-deps
 npx playwright test
 ```
-The root Playwright config is a generic example. Adapt `webServer`, `baseURL` and test paths to the generated frontend profile.
+Adapt the Playwright config, base URL and test paths to the generated frontend and API.
 
 ## Docker
 ```bash
 cp .env.example .env
-docker compose --profile dev up --build
+docker compose up --build
 ```
-For cleanup, prefer `docker compose down`; `down -v` deletes named volumes and must be used only when data loss is acceptable.
+Review generated service commands and environment settings before using Compose. For cleanup, prefer `docker compose down`; `down -v` deletes named volumes and must be used only when data loss is acceptable.
 
 ## GitHub Actions
-Configure repository variables/secrets and protected environments. Use `staging` and `production` GitHub Environments with required reviewers. Configure deployment-specific secrets only in the target environment. Prefer OIDC federation for cloud deployment.
+Configure repository variables/secrets and protected environments. Use `uv` and committed lockfiles for Python jobs. Configure `staging` and `production` GitHub Environments with required reviewers. Configure deployment-specific secrets only in the target environment. Prefer OIDC federation for cloud deployment.
