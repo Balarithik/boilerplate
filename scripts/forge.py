@@ -166,29 +166,29 @@ def scaffold(profile, output, force):
                 ({"typescript": "latest", "eslint": "latest", "@playwright/test": "latest"} if is_next else {}))
         }, indent=2) + "\n" if (is_react or is_next) else None,
         "frontend/tsconfig.json": (
-            '{"files": [], "references": [{"path": "./tsconfig.app.json"}, {"path": "./tsconfig.node.json"}]}\\n'
+            '{"files": [], "references": [{"path": "./tsconfig.app.json"}, {"path": "./tsconfig.node.json"}]}\n'
         ) if profile == "fullstack-react-django" else None,
         "frontend/tsconfig.app.json": (
             '{"compilerOptions": {"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo", '
             '"target": "ES2022", "useDefineForClassFields": true, "lib": ["ES2022", "DOM", "DOM.Iterable"], '
             '"module": "ESNext", "skipLibCheck": true, "moduleResolution": "bundler", '
             '"allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "moduleDetection": "force", '
-            '"noEmit": true, "jsx": "react-jsx", "strict": true}, "include": ["src"]}\\n'
+            '"noEmit": true, "jsx": "react-jsx", "strict": true}, "include": ["src"]}\n'
         ) if profile == "fullstack-react-django" else None,
         "frontend/tsconfig.node.json": (
             '{"compilerOptions": {"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo", '
             '"target": "ES2023", "lib": ["ES2023"], "module": "ESNext", "skipLibCheck": true, '
             '"moduleResolution": "bundler", "allowImportingTsExtensions": true, '
             '"verbatimModuleSyntax": true, "moduleDetection": "force", "noEmit": true, '
-            '"strict": true}, "include": ["vite.config.ts"]}\\n'
+            '"strict": true}, "include": ["vite.config.ts"]}\n'
         ) if profile == "fullstack-react-django" else None,
         "frontend/vite.config.ts": (
-            'import { defineConfig } from "vite";\\nimport react from "@vitejs/plugin-react";\\n'
-            'export default defineConfig({ plugins: [react()] });\\n'
+            'import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\n'
+            'export default defineConfig({ plugins: [react()] });\n'
         ) if profile == "fullstack-react-django" else None,
         "frontend/src/smoke.test.ts": (
-            'import { describe, expect, it } from "vitest";\\n'
-            'describe("starter frontend", () => { it("runs its test harness", () => { expect(true).toBe(true); }); });\\n'
+            'import { describe, expect, it } from "vitest";\n'
+            'describe("starter frontend", () => { it("runs its test harness", () => { expect(true).toBe(true); }); });\n'
         ) if profile == "fullstack-react-django" else None,
         "frontend/index.html": (
             '<!doctype html>\n<html lang="en"><head><meta charset="UTF-8" />'
@@ -222,7 +222,7 @@ def scaffold(profile, output, force):
         "backend/config/__init__.py": "" if has_django else None,
         "backend/tests/__init__.py": "" if has_django else None,
         "backend/tests/test_smoke.py": (
-            'def test_backend_test_harness_is_ready():\\n    assert True\\n'
+            'def test_backend_test_harness_is_ready():\n    assert True\n'
         ) if has_django else None,
         "backend/config/settings.py": DJANGO_SETTINGS.replace("__PROJECT_NAME__", project_name) if has_django else None,
         "backend/config/urls.py": (
@@ -243,10 +243,10 @@ def scaffold(profile, output, force):
             'execute_from_command_line(sys.argv)\n'
         ) if has_django else None,
         "backend/Dockerfile": (
-            "FROM ghcr.io/astral-sh/uv:0.6.14 AS uv\nFROM python:3.12-slim\n"
+            "FROM ghcr.io/astral-sh/uv:latest AS uv\nFROM python:3.12-slim\n"
             "COPY --from=uv /uv /uvx /bin/\nENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1\n"
             "WORKDIR /app\nCOPY pyproject.toml uv.lock ./\n"
-            "RUN if [ -f uv.lock ]; then uv sync --frozen --no-dev; else uv sync --no-dev; fi\n"
+            "RUN uv sync --frozen --no-dev\n"
             "COPY . .\nEXPOSE 8000\nCMD [\"uv\", \"run\", \"--no-sync\", \"gunicorn\", \"config.wsgi:application\", \"--bind\", \"0.0.0.0:8000\"]\n"
         ) if has_django else None,
     }
