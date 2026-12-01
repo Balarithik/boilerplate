@@ -6,42 +6,59 @@ Describe your product once in `PROJECT_CONTEXT.md`, validate it, choose a stack 
 
 > This is an engineering accelerator, not an unattended production deployer. Human approval is required for architecture, scope changes, external integrations, production deployment, and release.
 
+## Default technology stack
+
+The default profile is `fullstack-react-django`:
+
+| Layer | Default |
+|---|---|
+| Frontend | React + TypeScript + Vite |
+| Backend | Python + Django + Django REST Framework |
+| Database | PostgreSQL |
+| ORM and migrations | Django ORM |
+| API | REST, versioned under `/api/v1/` |
+| Background jobs | Redis + Celery when required |
+| Frontend dependencies | npm with committed lockfile |
+| Python dependencies | pip with pinned requirements |
+| Local services | Docker Compose |
+| Browser verification | Playwright MCP + Playwright Test |
+
+Use Django REST Framework serializers, permissions, pagination, throttling and versioned API contracts. Keep frontend and backend as separate deployable services unless the architecture review approves another approach.
+
 ## Quick start
 
 ```bash
-# 1. Clone or use this template
-git clone https://github.com/YOUR_ACCOUNT/boilerplate.git
+git clone https://github.com/Balarithik/boilerplate.git
 cd boilerplate
 
-# 2. Edit PROJECT_CONTEXT.md
-# Fill in the project idea, users, features, constraints and deployment target.
-
-# 3. Validate the context
+# 1. Edit PROJECT_CONTEXT.md with your product idea and requirements.
+# 2. Validate the context (the starter template intentionally contains TODOs).
 python scripts/forge.py validate
 
-# 4. Inspect available presets
+# 3. Inspect available presets.
 python scripts/forge.py profiles
 
-# 5. Generate a project skeleton (safe: refuses overwrites unless --force)
-python scripts/forge.py scaffold --profile fullstack-next-django --output ./generated
+# 4. Generate a starter project.
+python scripts/forge.py scaffold --output ./generated
 
-# 6. Open generated project in VS Code / Antigravity
+# 5. Open the generated project.
 code ./generated
 ```
 
-For a new product, start with `PROJECT_CONTEXT.md`. Do not start by asking an agent to code the whole product in one prompt.
+The default scaffold profile is React + Django + DRF + PostgreSQL. You can override it explicitly with `--profile`.
 
 ## Built-in profiles
 
 | Profile | Frontend | Backend | Data |
 |---|---|---|---|
+| `fullstack-react-django` | React, TypeScript, Vite | Django REST Framework | PostgreSQL, optional Redis/Celery |
 | `fullstack-next-django` | Next.js, TypeScript | Django REST Framework | PostgreSQL, optional Redis/Celery |
 | `frontend-next` | Next.js, TypeScript | None | API client configurable |
 | `backend-django` | Optional API only | Django REST Framework | PostgreSQL |
 | `fullstack-react-fastapi` | React, TypeScript, Vite | FastAPI | PostgreSQL |
 | `fullstack-next-nest` | Next.js, TypeScript | NestJS | PostgreSQL |
 
-Profiles are starting points. The project context is authoritative; change presets deliberately and record deviations in `docs/architecture/decisions/`.
+Profiles are starting points. The project context is authoritative; record approved deviations in architecture decision records.
 
 ## Agent lifecycle
 
@@ -61,13 +78,13 @@ See `docs/AGENT_WORKFLOW.md`.
 - **Playwright MCP** exposes browser controls to an AI agent for exploratory interaction, screenshots, accessibility snapshots and debugging. It is not itself your CI regression suite.
 - **Playwright Test** is the deterministic test runner. Its tests run in CI and must be repeatable, isolated and assertion-driven.
 
-Use both. MCP findings should be converted into durable Playwright Test cases where appropriate.
+Use both. Convert useful MCP findings into durable Playwright Test cases.
 
 ## AI environment compatibility
 
 - `AGENTS.md` is the canonical cross-agent instruction document.
 - `GEMINI.md` points Antigravity/Gemini agents to the canonical instructions.
-- `.agents/rules/` and `.agents/skills/` provide Antigravity-compatible project rules and reusable skills.
+- `.agents/rules/` and `.agents/skills/` provide reusable agent rules and skills.
 - `.github/copilot-instructions.md` provides GitHub Copilot instructions.
 - `.vscode/` contains editor settings, extension recommendations and tasks.
 
@@ -80,7 +97,7 @@ cp .env.example .env
 docker compose --profile dev up --build
 ```
 
-The Compose file is a development baseline. Production deployment should use your hosting platform's secret manager, managed database where appropriate, TLS termination, backups, monitoring and explicit deployment approvals.
+The Compose file is a development baseline. Adapt frontend/backend build commands to the generated application. Production should use a secret manager, managed database where appropriate, TLS, backups, monitoring and explicit deployment approvals.
 
 ## GitHub Actions
 
@@ -89,11 +106,11 @@ Workflows included:
 - `codeql.yml`: GitHub CodeQL scanning.
 - `docker.yml`: build and optionally publish a container image on main/tag events.
 
-Pin third-party actions to full commit SHAs before production use. Configure repository environments and required reviewers for production. Do not store secrets in source files.
+Pin third-party actions to full commit SHAs before production use. Configure repository environments and required reviewers for production. Never store secrets in source files.
 
 ## Bootstrap context
 
-`PROJECT_CONTEXT.md` is the single source of truth. `schemas/project-context.schema.json` documents its structured YAML equivalent. The CLI validates required sections and scaffolds a selected preset without overwriting existing files.
+`PROJECT_CONTEXT.md` is the primary product brief. `schemas/project-context.schema.json` documents its structured equivalent. The CLI checks required sections and scaffolds a minimal starting skeleton without overwriting existing files. It does not generate a complete production application.
 
 ## Definition of ready to ship
 
@@ -109,6 +126,4 @@ A release is not "ready" merely because the app starts. Required gates:
 - Staging smoke test passes.
 - Production deployment explicitly approved by a human.
 
-## Repository layout
-
-See `docs/REPOSITORY_MAP.md` for the full map and `docs/SETUP.md` for detailed setup.
+See `docs/REPOSITORY_MAP.md` and `docs/SETUP.md` for more detail.
