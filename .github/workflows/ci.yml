@@ -31,58 +31,58 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-          cache-dependency-glob: backend/uv.lock
-      - name: Install locked dependencies
-        if: ${{ hashFiles('backend/pyproject.toml') != '' && hashFiles('backend/uv.lock') != '' }}
-        working-directory: backend
-        run: uv sync --frozen
-      - name: Lint
-        if: ${{ hashFiles('backend/pyproject.toml') != '' && hashFiles('backend/uv.lock') != '' }}
-        working-directory: backend
+      - name: Generate default Django scaffold
+        run: python scripts/forge.py scaffold --output "$RUNNER_TEMP/forge-smoke"
+      - name: Resolve and install locked dependencies
+        working-directory: ${{ runner.temp }}/forge-smoke/backend
+        run: uv lock && uv sync --frozen
+      - name: Lint backend
+        working-directory: ${{ runner.temp }}/forge-smoke/backend
         run: uv run --frozen ruff check .
-      - name: Test
-        if: ${{ hashFiles('backend/pyproject.toml') != '' && hashFiles('backend/uv.lock') != '' }}
-        working-directory: backend
+      - name: Check Django configuration
+        working-directory: ${{ runner.temp }}/forge-smoke/backend
+        run: uv run --frozen python manage.py check
+      - name: Test backend
+        working-directory: ${{ runner.temp }}/forge-smoke/backend
         run: uv run --frozen pytest
-      - name: Explain backend checks skipped
-        if: ${{ hashFiles('backend/pyproject.toml') == '' || hashFiles('backend/uv.lock') == '' }}
-        run: echo "No generated backend with a committed uv.lock; backend checks are skipped."
 
   frontend:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Generate default React scaffold
+        run: python scripts/forge.py scaffold --output "$RUNNER_TEMP/forge-smoke"
       - name: Install frontend dependencies
-        if: ${{ hashFiles('frontend/package.json') != '' && hashFiles('frontend/package-lock.json') != '' }}
-        working-directory: frontend
-        run: npm ci
-      - name: Lint
-        if: ${{ hashFiles('frontend/package.json') != '' && hashFiles('frontend/package-lock.json') != '' }}
-        working-directory: frontend
-        run: npm run lint --if-present
-      - name: Unit tests
-        if: ${{ hashFiles('frontend/package.json') != '' && hashFiles('frontend/package-lock.json') != '' }}
-        working-directory: frontend
-        run: npm test --if-present
-      - name: Build
-        if: ${{ hashFiles('frontend/package.json') != '' && hashFiles('frontend/package-lock.json') != '' }}
-        working-directory: frontend
+        working-directory: ${{ runner.temp }}/forge-smoke/frontend
+        run: npm install
+      - name: Typecheck frontend
+        working-directory: ${{ runner.temp }}/forge-smoke/frontend
+        run: npm run lint
+      - name: Test frontend
+        working-directory: ${{ runner.temp }}/forge-smoke/frontend
+        run: npm test
+      - name: Build frontend
+        working-directory: ${{ runner.temp }}/forge-smoke/frontend
         run: npm run build
-      - name: Explain frontend checks skipped
-        if: ${{ hashFiles('frontend/package.json') == '' || hashFiles('frontend/package-lock.json') == '' }}
-        run: echo "No generated frontend with a committed package-lock.json; frontend checks are skipped."
 
   playwright:
+    if: ${{ hashFiles('frontend/package-lock.json') != '' && hashFiles('playwright.config.*') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -91,21 +91,17 @@ jobs:
         with:
           node-version: '22'
       - name: Install frontend dependencies
-        if: ${{ hashFiles('frontend/package-lock.json') != '' && hashFiles('playwright.config.*') != '' }}
         working-directory: frontend
         run: npm ci
       - name: Install Playwright browsers
-        if: ${{ hashFiles('frontend/package-lock.json') != '' && hashFiles('playwright.config.*') != '' }}
         run: npx playwright install --with-deps chromium
       - name: Run Playwright tests
-        if: ${{ hashFiles('frontend/package-lock.json') != '' && hashFiles('playwright.config.*') != '' }}
-        working-directory: frontend
         run: npx playwright test
         env:
           CI: true
           BASE_URL: ${{ vars.E2E_BASE_URL }}
       - name: Upload Playwright report
-        if: always() && hashFiles('playwright-report/**') != ''
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
