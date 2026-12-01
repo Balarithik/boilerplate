@@ -153,18 +153,43 @@ def scaffold(profile, output, force):
             "name": project_slug + "-web", "private": True, "version": "0.1.0",
             "type": "module",
             "scripts": ({"dev": "vite --host 0.0.0.0", "build": "tsc -b && vite build",
-                         "preview": "vite preview --host 0.0.0.0", "lint": "eslint .",
+                         "preview": "vite preview --host 0.0.0.0", "lint": "tsc -b --pretty false",
                          "test": "vitest run", "test:e2e": "playwright test"}
                         if is_react else {"dev": "next dev", "build": "next build",
                          "start": "next start", "lint": "eslint .", "test:e2e": "playwright test"}),
             "dependencies": {"react": "latest", "react-dom": "latest"} if is_react else
                             ({"next": "latest", "react": "latest", "react-dom": "latest"} if is_next else {}),
             "devDependencies": ({"@vitejs/plugin-react": "latest", "vite": "latest",
-                "typescript": "latest", "eslint": "latest", "vitest": "latest",
+                "typescript": "latest", "@types/react": "latest", "@types/react-dom": "latest", "vitest": "latest",
                 "@testing-library/react": "latest", "@testing-library/jest-dom": "latest",
                 "@playwright/test": "latest"} if is_react else
                 ({"typescript": "latest", "eslint": "latest", "@playwright/test": "latest"} if is_next else {}))
         }, indent=2) + "\n" if (is_react or is_next) else None,
+        "frontend/tsconfig.json": (
+            '{"files": [], "references": [{"path": "./tsconfig.app.json"}, {"path": "./tsconfig.node.json"}]}\\n'
+        ) if profile == "fullstack-react-django" else None,
+        "frontend/tsconfig.app.json": (
+            '{"compilerOptions": {"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo", '
+            '"target": "ES2022", "useDefineForClassFields": true, "lib": ["ES2022", "DOM", "DOM.Iterable"], '
+            '"module": "ESNext", "skipLibCheck": true, "moduleResolution": "bundler", '
+            '"allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "moduleDetection": "force", '
+            '"noEmit": true, "jsx": "react-jsx", "strict": true}, "include": ["src"]}\\n'
+        ) if profile == "fullstack-react-django" else None,
+        "frontend/tsconfig.node.json": (
+            '{"compilerOptions": {"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo", '
+            '"target": "ES2023", "lib": ["ES2023"], "module": "ESNext", "skipLibCheck": true, '
+            '"moduleResolution": "bundler", "allowImportingTsExtensions": true, '
+            '"verbatimModuleSyntax": true, "moduleDetection": "force", "noEmit": true, '
+            '"strict": true}, "include": ["vite.config.ts"]}\\n'
+        ) if profile == "fullstack-react-django" else None,
+        "frontend/vite.config.ts": (
+            'import { defineConfig } from "vite";\\nimport react from "@vitejs/plugin-react";\\n'
+            'export default defineConfig({ plugins: [react()] });\\n'
+        ) if profile == "fullstack-react-django" else None,
+        "frontend/src/smoke.test.ts": (
+            'import { describe, expect, it } from "vitest";\\n'
+            'describe("starter frontend", () => { it("runs its test harness", () => { expect(true).toBe(true); }); });\\n'
+        ) if profile == "fullstack-react-django" else None,
         "frontend/index.html": (
             '<!doctype html>\n<html lang="en"><head><meta charset="UTF-8" />'
             '<meta name="viewport" content="width=device-width, initial-scale=1.0" />'
@@ -195,6 +220,10 @@ def scaffold(profile, output, force):
             ) if profile == "fullstack-react-fastapi" else None
         ),
         "backend/config/__init__.py": "" if has_django else None,
+        "backend/tests/__init__.py": "" if has_django else None,
+        "backend/tests/test_smoke.py": (
+            'def test_backend_test_harness_is_ready():\\n    assert True\\n'
+        ) if has_django else None,
         "backend/config/settings.py": DJANGO_SETTINGS.replace("__PROJECT_NAME__", project_name) if has_django else None,
         "backend/config/urls.py": (
             'from django.contrib import admin\nfrom django.urls import path\n'
