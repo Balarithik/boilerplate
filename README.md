@@ -107,12 +107,15 @@ Check the current Antigravity UI/docs for how to enable workspace rules, skills 
 
 ## Docker
 
+Run Compose from the generated project directory after creating both lockfiles:
+
 ```bash
+cd generated
 cp .env.example .env
-docker compose --profile dev up --build
+docker compose up --build
 ```
 
-The Compose file is a development template for a generated full-stack project. Review service commands and environment settings against the generated application. Production should use a secret manager, managed database where appropriate, TLS, backups, monitoring and explicit deployment approvals.
+The repository-level Compose and Docker files are reference templates; they expect generated `backend/` and `frontend/` directories. The generated Compose file starts PostgreSQL, Django API and the React static frontend. Production should use pinned base-image versions, a secret manager, managed database where appropriate, TLS, backups, monitoring and explicit deployment approvals.
 
 ## GitHub Actions
 
