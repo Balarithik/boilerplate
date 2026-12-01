@@ -43,17 +43,13 @@ jobs:
       - name: Generate default Django scaffold
         run: python scripts/forge.py scaffold --output "$RUNNER_TEMP/forge-smoke"
       - name: Resolve and install locked dependencies
-        working-directory: ${{ runner.temp }}/forge-smoke/backend
-        run: uv lock && uv sync --frozen
+        run: cd "$RUNNER_TEMP/forge-smoke/backend" && uv lock && uv sync --frozen
       - name: Lint backend
-        working-directory: ${{ runner.temp }}/forge-smoke/backend
-        run: uv run --frozen ruff check .
+        run: cd "$RUNNER_TEMP/forge-smoke/backend" && uv run --frozen ruff check .
       - name: Check Django configuration
-        working-directory: ${{ runner.temp }}/forge-smoke/backend
-        run: uv run --frozen python manage.py check
+        run: cd "$RUNNER_TEMP/forge-smoke/backend" && uv run --frozen python manage.py check
       - name: Test backend
-        working-directory: ${{ runner.temp }}/forge-smoke/backend
-        run: uv run --frozen pytest
+        run: cd "$RUNNER_TEMP/forge-smoke/backend" && uv run --frozen pytest
 
   frontend:
     runs-on: ubuntu-latest
@@ -69,20 +65,15 @@ jobs:
       - name: Generate default React scaffold
         run: python scripts/forge.py scaffold --output "$RUNNER_TEMP/forge-smoke"
       - name: Install frontend dependencies
-        working-directory: ${{ runner.temp }}/forge-smoke/frontend
-        run: npm install
+        run: cd "$RUNNER_TEMP/forge-smoke/frontend" && npm install
       - name: Typecheck frontend
-        working-directory: ${{ runner.temp }}/forge-smoke/frontend
-        run: npm run lint
+        run: cd "$RUNNER_TEMP/forge-smoke/frontend" && npm run lint
       - name: Test frontend
-        working-directory: ${{ runner.temp }}/forge-smoke/frontend
-        run: npm test
+        run: cd "$RUNNER_TEMP/forge-smoke/frontend" && npm test
       - name: Build frontend
-        working-directory: ${{ runner.temp }}/forge-smoke/frontend
-        run: npm run build
+        run: cd "$RUNNER_TEMP/forge-smoke/frontend" && npm run build
 
   playwright:
-    if: ${{ hashFiles('frontend/package-lock.json') != '' && hashFiles('playwright.config.*') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -91,11 +82,14 @@ jobs:
         with:
           node-version: '22'
       - name: Install frontend dependencies
+        if: ${{ hashFiles('frontend/package-lock.json') != '' && hashFiles('playwright.config.*') != '' }}
         working-directory: frontend
         run: npm ci
       - name: Install Playwright browsers
+        if: ${{ hashFiles('frontend/package-lock.json') != '' && hashFiles('playwright.config.*') != '' }}
         run: npx playwright install --with-deps chromium
       - name: Run Playwright tests
+        if: ${{ hashFiles('frontend/package-lock.json') != '' && hashFiles('playwright.config.*') != '' }}
         run: npx playwright test
         env:
           CI: true
