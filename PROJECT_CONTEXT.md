@@ -53,11 +53,24 @@ For each integration specify purpose, provider preference, sandbox availability 
 
 ## 8. Technology profile
 Choose one:
-- `fullstack-next-django` (default)
+- `fullstack-react-django` (default: React + TypeScript + Vite, Django + DRF, PostgreSQL)
+- `fullstack-next-django` (Next.js + Django REST Framework + PostgreSQL)
 - `frontend-next`
 - `backend-django`
 - `fullstack-react-fastapi`
 - `fullstack-next-nest`
+
+Default stack components:
+- Frontend: React + TypeScript + Vite
+- Backend: Python + Django + Django REST Framework
+- Database: PostgreSQL
+- ORM/data layer: Django ORM + migrations
+- API style: REST, versioned under /api/v1/
+- Cache/queue: Redis + Celery when background jobs are required; otherwise none
+- Frontend package manager: npm (commit package-lock.json)
+- Python dependency management: pip with a pinned requirements file
+- Local development: Docker Compose
+- Browser automation: Playwright MCP for agent exploration + Playwright Test for repeatable E2E tests
 
 Overrides (optional):
 - Frontend: TODO or `profile-default`
@@ -105,7 +118,7 @@ Overrides (optional):
 - Budget constraints: TODO
 - Timeline/milestones: TODO
 - Team size/skills: TODO
-- Must-use technologies: TODO
+- Must-use technologies: React, Django, Django REST Framework, PostgreSQL, Docker
 - Must-avoid technologies: TODO
 - Open questions: TODO
 
