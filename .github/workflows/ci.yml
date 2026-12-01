@@ -13,18 +13,71 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  context-validation:
+  boilerplate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python scripts/forge.py validate
-        continue-on-error: true # Starter context intentionally contains TODOs.
+      - name: Validate bootstrap CLI syntax and profiles
+        run: |
+          python -m compileall -q scripts
+          python scripts/forge.py profiles
+      - name: Validate project context
+        run: python scripts/forge.py validate
+        continue-on-error: true # The reusable starter brief intentionally contains TODOs.
+
+  backend:
+    if: ${{ hashFiles('backend/pyproject.toml') != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Verify lockfile exists
+        run: test -f uv.lock
+      - name: Install locked dependencies
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run --frozen ruff check .
+      - name: Test
+        run: uv run --frozen pytest
+
+  frontend:
+    if: ${{ hashFiles('frontend/package.json') != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Verify npm lockfile exists
+        run: test -f package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint --if-present
+      - name: Unit tests
+        run: npm test --if-present
+      - name: Build
+        run: npm run build
 
   playwright:
+    if: ${{ hashFiles('frontend/package.json') != '' && hashFiles('playwright.config.*') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -32,21 +85,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then npm ci; else echo "No root package-lock.json; skipping root install"; fi
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
       - name: Install Playwright browsers
-        if: hashFiles('package-lock.json') != ''
         run: npx playwright install --with-deps chromium
       - name: Run Playwright tests
-        if: hashFiles('package-lock.json') != ''
         run: npx playwright test
         env:
           CI: true
           BASE_URL: ${{ vars.E2E_BASE_URL }}
       - name: Upload Playwright report
-        if: always() && hashFiles('playwright-report/**') != ''
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
