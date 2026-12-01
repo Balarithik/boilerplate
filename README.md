@@ -13,15 +13,19 @@ The default profile is `fullstack-react-django`:
 | Layer | Default |
 |---|---|
 | Frontend | React + TypeScript + Vite |
+| Frontend package manager | npm (commit `package-lock.json`) |
 | Backend | Python + Django + Django REST Framework |
+| Python/package manager | **uv** (`pyproject.toml` + committed `uv.lock`) |
 | Database | PostgreSQL |
 | ORM and migrations | Django ORM |
 | API | REST, versioned under `/api/v1/` |
 | Background jobs | Redis + Celery when required |
-| Frontend dependencies | npm with committed lockfile |
-| Python dependencies | pip with pinned requirements |
 | Local services | Docker Compose |
+| Backend tests | pytest + pytest-django |
+| Frontend tests | Vitest + React Testing Library |
 | Browser verification | Playwright MCP + Playwright Test |
+
+Use `uv add` / `uv add --dev` to manage Python dependencies, `uv lock` to resolve and commit the lockfile, `uv sync --frozen` in reproducible CI, and `uv run` to execute Python commands. Do not introduce pip requirements files for the default Django profile.
 
 Use Django REST Framework serializers, permissions, pagination, throttling and versioned API contracts. Keep frontend and backend as separate deployable services unless the architecture review approves another approach.
 
@@ -41,24 +45,35 @@ python scripts/forge.py profiles
 # 4. Generate a starter project.
 python scripts/forge.py scaffold --output ./generated
 
-# 5. Open the generated project.
+# 5. Resolve and commit Python dependencies.
+cd generated/backend
+uv lock
+uv sync
+cd ../..
+
+# 6. Install frontend dependencies and create its lockfile.
+cd generated/frontend
+npm install
+cd ../..
+
+# 7. Open the generated project.
 code ./generated
 ```
 
-The default scaffold profile is React + Django + DRF + PostgreSQL. You can override it explicitly with `--profile`.
+The default scaffold profile is React + Vite + Django + DRF + PostgreSQL + uv. You can override it explicitly with `--profile`.
 
 ## Built-in profiles
 
 | Profile | Frontend | Backend | Data |
 |---|---|---|---|
-| `fullstack-react-django` | React, TypeScript, Vite | Django REST Framework | PostgreSQL, optional Redis/Celery |
-| `fullstack-next-django` | Next.js, TypeScript | Django REST Framework | PostgreSQL, optional Redis/Celery |
+| `fullstack-react-django` | React, TypeScript, Vite | Django REST Framework (uv) | PostgreSQL, optional Redis/Celery |
+| `fullstack-next-django` | Next.js, TypeScript | Django REST Framework (uv) | PostgreSQL, optional Redis/Celery |
 | `frontend-next` | Next.js, TypeScript | None | API client configurable |
-| `backend-django` | Optional API only | Django REST Framework | PostgreSQL |
-| `fullstack-react-fastapi` | React, TypeScript, Vite | FastAPI | PostgreSQL |
+| `backend-django` | Optional API only | Django REST Framework (uv) | PostgreSQL |
+| `fullstack-react-fastapi` | React, TypeScript, Vite | FastAPI (uv) | PostgreSQL |
 | `fullstack-next-nest` | Next.js, TypeScript | NestJS | PostgreSQL |
 
-Profiles are starting points. The project context is authoritative; record approved deviations in architecture decision records.
+The Django and FastAPI Python profiles use `pyproject.toml` and `uv.lock`. Other profiles retain their own ecosystem package managers. Profiles are starting points; the project context is authoritative.
 
 ## Agent lifecycle
 
@@ -97,12 +112,12 @@ cp .env.example .env
 docker compose --profile dev up --build
 ```
 
-The Compose file is a development baseline. Adapt frontend/backend build commands to the generated application. Production should use a secret manager, managed database where appropriate, TLS, backups, monitoring and explicit deployment approvals.
+The Compose file is a development template for a generated full-stack project. Review service commands and environment settings against the generated application. Production should use a secret manager, managed database where appropriate, TLS, backups, monitoring and explicit deployment approvals.
 
 ## GitHub Actions
 
 Workflows included:
-- `ci.yml`: lint/typecheck/unit tests and Playwright Test E2E when project scripts exist.
+- `ci.yml`: validates the boilerplate and conditionally runs backend/frontend checks when those project directories are present.
 - `codeql.yml`: GitHub CodeQL scanning.
 - `docker.yml`: build and optionally publish a container image on main/tag events.
 
