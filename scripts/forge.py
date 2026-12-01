@@ -44,7 +44,7 @@ line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E4", "E7", "E9", "F", "UP", "B"]
 """
 
 DJANGO_SETTINGS = """import os
@@ -177,7 +177,7 @@ def scaffold(profile, output, force):
             '"target": "ES2022", "useDefineForClassFields": true, "lib": ["ES2022", "DOM", "DOM.Iterable"], '
             '"module": "ESNext", "skipLibCheck": true, "moduleResolution": "bundler", '
             '"allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "moduleDetection": "force", '
-            '"noEmit": true, "jsx": "react-jsx", "strict": true}, "include": ["src"]}\n'
+            '"noEmit": true, "jsx": "react-jsx", "strict": true, "types": ["vite/client"]}, "include": ["src"]}\n'
         ) if profile == "fullstack-react-django" else None,
         "frontend/tsconfig.node.json": (
             '{"compilerOptions": {"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo", '
