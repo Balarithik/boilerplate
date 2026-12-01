@@ -53,10 +53,11 @@ Adapt the Playwright config, base URL and test paths to the generated frontend a
 
 ## Docker
 ```bash
+cd generated
 cp .env.example .env
 docker compose up --build
 ```
-Review generated service commands and environment settings before using Compose. For cleanup, prefer `docker compose down`; `down -v` deletes named volumes and must be used only when data loss is acceptable.
+Run this from the generated project directory, after `uv lock` and `npm install` have created and committed `backend/uv.lock` and `frontend/package-lock.json`. The repository-level Docker files are templates and are not expected to run before a project is generated. Review generated service commands and environment settings before using Compose. For cleanup, prefer `docker compose down`; `down -v` deletes named volumes and must be used only when data loss is acceptable.
 
 ## GitHub Actions
 Configure repository variables/secrets and protected environments. Use `uv` and committed lockfiles for Python jobs. Configure `staging` and `production` GitHub Environments with required reviewers. Configure deployment-specific secrets only in the target environment. Prefer OIDC federation for cloud deployment.
