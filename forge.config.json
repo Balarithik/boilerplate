@@ -1,0 +1,13 @@
+{
+  "project_context": "PROJECT_CONTEXT.md",
+  "default_profile": "fullstack-next-django",
+  "profiles": [
+    "fullstack-next-django",
+    "frontend-next",
+    "backend-django",
+    "fullstack-react-fastapi",
+    "fullstack-next-nest"
+  ],
+  "output_dir": "generated",
+  "overwrite": false
+}

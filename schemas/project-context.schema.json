@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project Context",
+  "type": "object",
+  "required": [
+    "name",
+    "slug",
+    "summary",
+    "profile",
+    "problem",
+    "mvp_features",
+    "deployment_target"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "enum": [
+        "fullstack-next-django",
+        "frontend-next",
+        "backend-django",
+        "fullstack-react-fastapi",
+        "fullstack-next-nest"
+      ]
+    },
+    "problem": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mvp_features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "deployment_target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "auth": {
+      "type": "string"
+    },
+    "database": {
+      "type": "string"
+    },
+    "integrations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "security_constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "success_metrics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

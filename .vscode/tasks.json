@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Forge: Validate Context",
+      "type": "shell",
+      "command": "python scripts/forge.py validate",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: Start Dev",
+      "type": "shell",
+      "command": "docker compose --profile dev up --build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: Stop Dev",
+      "type": "shell",
+      "command": "docker compose --profile dev down",
+      "problemMatcher": []
+    },
+    {
+      "label": "Playwright: E2E",
+      "type": "shell",
+      "command": "npx playwright test",
+      "problemMatcher": []
+    }
+  ]
+}

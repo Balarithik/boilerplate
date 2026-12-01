@@ -1,0 +1,15 @@
+.git
+.github
+.vscode
+.agents
+node_modules
+**/node_modules
+.env
+.env.*
+!.env.example
+__pycache__
+.pytest_cache
+playwright-report
+test-results
+dist
+build
