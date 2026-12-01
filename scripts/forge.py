@@ -227,7 +227,7 @@ def scaffold(profile, output, force):
         "backend/config/settings.py": DJANGO_SETTINGS.replace("__PROJECT_NAME__", project_name) if has_django else None,
         "backend/config/urls.py": (
             'from django.contrib import admin\nfrom django.urls import path\n'
-            'from rest_framework.routers import DefaultRouter\n'
+
             'from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView\n'
             'urlpatterns = [path("admin/", admin.site.urls), path("api/schema/", SpectacularAPIView.as_view(), name="schema"), '
             'path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui")]\n'
