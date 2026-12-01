@@ -53,22 +53,29 @@ For each integration specify purpose, provider preference, sandbox availability 
 
 ## 8. Technology profile
 Choose one:
-- `fullstack-react-django` (default: React + TypeScript + Vite, Django + DRF, PostgreSQL)
-- `fullstack-next-django` (Next.js + Django REST Framework + PostgreSQL)
+- `fullstack-react-django` (default: React + TypeScript + Vite, Django + DRF, PostgreSQL, uv)
+- `fullstack-next-django` (Next.js + Django REST Framework + PostgreSQL, uv)
 - `frontend-next`
-- `backend-django`
-- `fullstack-react-fastapi`
+- `backend-django` (Django REST Framework + PostgreSQL, uv)
+- `fullstack-react-fastapi` (React + Vite + FastAPI, uv)
 - `fullstack-next-nest`
 
 Default stack components:
 - Frontend: React + TypeScript + Vite
+- Frontend package manager: npm (commit package-lock.json)
 - Backend: Python + Django + Django REST Framework
+- Python version: 3.12+
+- Python dependency manager: uv
+- Python project metadata: backend/pyproject.toml
+- Python lockfile: backend/uv.lock (generate with `uv lock` and commit)
+- Reproducible install: `uv sync --frozen`
+- Add runtime dependency: `uv add <package>`
+- Add development dependency: `uv add --dev <package>`
+- Run Python tools: `uv run <command>`
 - Database: PostgreSQL
 - ORM/data layer: Django ORM + migrations
 - API style: REST, versioned under /api/v1/
 - Cache/queue: Redis + Celery when background jobs are required; otherwise none
-- Frontend package manager: npm (commit package-lock.json)
-- Python dependency management: pip with a pinned requirements file
 - Local development: Docker Compose
 - Browser automation: Playwright MCP for agent exploration + Playwright Test for repeatable E2E tests
 
@@ -78,7 +85,7 @@ Overrides (optional):
 - Database: TODO or `profile-default`
 - Cache/queue: TODO or `none`
 - ORM/data layer: TODO or `profile-default`
-- Package manager: TODO
+- Package manager: uv for Python; npm for frontend unless approved otherwise
 - Runtime versions: TODO
 - Hosting/deployment target: TODO
 - Object storage: TODO
@@ -118,7 +125,7 @@ Overrides (optional):
 - Budget constraints: TODO
 - Timeline/milestones: TODO
 - Team size/skills: TODO
-- Must-use technologies: React, Django, Django REST Framework, PostgreSQL, Docker
+- Must-use technologies: React, TypeScript, Vite, Django, Django REST Framework, PostgreSQL, uv, Docker
 - Must-avoid technologies: TODO
 - Open questions: TODO
 
