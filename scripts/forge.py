@@ -147,7 +147,7 @@ def scaffold(profile, output, force):
             "Starter scaffold only. Review configuration, create tests and validate all workflows before deployment.\n"
         ),
         "PROJECT_CONTEXT.md": ctx,
-        "compose.yaml": compose_text(has_django, is_react or is_next, has_database),
+        "compose.yaml": compose_text(has_django, is_react, has_database),
         ".env.example": env_text(has_django, has_database),
         "frontend/package.json": json.dumps({
             "name": project_slug + "-web", "private": True, "version": "0.1.0",
@@ -164,7 +164,7 @@ def scaffold(profile, output, force):
                 "@testing-library/react": "latest", "@testing-library/jest-dom": "latest",
                 "@playwright/test": "latest"} if is_react else
                 ({"typescript": "latest", "eslint": "latest", "@playwright/test": "latest"} if is_next else {}))
-        }, indent=2) + "\n",
+        }, indent=2) + "\n" if (is_react or is_next) else None,
         "frontend/index.html": (
             '<!doctype html>\n<html lang="en"><head><meta charset="UTF-8" />'
             '<meta name="viewport" content="width=device-width, initial-scale=1.0" />'
@@ -186,7 +186,7 @@ def scaffold(profile, output, force):
             "EXPOSE 80\n"
         ) if is_react else None,
         "backend/pyproject.toml": (
-            DJANGO_PYPROJECT.replace("__SLUG__", project_slug).replace("__SUMMARY__", project_summary)
+            DJANGO_PYPROJECT.replace("__SLUG__", project_slug).replace("__SUMMARY__", project_summary.replace('"', '\\"'))
             if has_django else (
                 '[project]\nname = "' + project_slug + '-api"\nversion = "0.1.0"\n'
                 'requires-python = ">=3.12"\ndependencies = ["fastapi>=0.115", '
