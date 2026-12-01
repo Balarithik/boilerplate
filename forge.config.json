@@ -1,7 +1,8 @@
 {
   "project_context": "PROJECT_CONTEXT.md",
-  "default_profile": "fullstack-next-django",
+  "default_profile": "fullstack-react-django",
   "profiles": [
+    "fullstack-react-django",
     "fullstack-next-django",
     "frontend-next",
     "backend-django",
