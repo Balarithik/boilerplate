@@ -216,7 +216,7 @@ def scaffold(profile, output, force):
         "backend/Dockerfile": (
             "FROM ghcr.io/astral-sh/uv:0.6.14 AS uv\nFROM python:3.12-slim\n"
             "COPY --from=uv /uv /uvx /bin/\nENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1\n"
-            "WORKDIR /app\nCOPY pyproject.toml uv.lock* ./\n"
+            "WORKDIR /app\nCOPY pyproject.toml uv.lock ./\n"
             "RUN if [ -f uv.lock ]; then uv sync --frozen --no-dev; else uv sync --no-dev; fi\n"
             "COPY . .\nEXPOSE 8000\nCMD [\"uv\", \"run\", \"--no-sync\", \"gunicorn\", \"config.wsgi:application\", \"--bind\", \"0.0.0.0:8000\"]\n"
         ) if has_django else None,
