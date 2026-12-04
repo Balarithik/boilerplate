@@ -1,7 +1,7 @@
 # Reference Dockerfile for the generated Django/DRF backend.
 # Build from the repository root after generating the backend and committing backend/uv.lock.
 FROM ghcr.io/astral-sh/uv:latest AS uv
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 COPY --from=uv /uv /uvx /bin/
 ENV UV_COMPILE_BYTECODE=1 \
